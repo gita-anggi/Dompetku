@@ -1,6 +1,6 @@
 // Webhook bot Telegram untuk Dompetku. Env: TELEGRAM_BOT_TOKEN, TG_WEBHOOK_SECRET, SUPABASE_URL, SUPABASE_SERVICE_KEY
 const E=process.env;
-const db=(p,o={})=>fetch(E.SUPABASE_URL+'/rest/v1/'+p,{...o,headers:{apikey:E.SUPABASE_SERVICE_KEY,Authorization:'Bearer '+E.SUPABASE_SERVICE_KEY,'Content-Type':'application/json',...o.headers}}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch(e){return null}});
+const db=(p,o={})=>fetch(E.SUPABASE_URL+'/rest/v1/'+p,{...o,headers:{apikey:E.SUPABASE_SERVICE_KEY,...(E.SUPABASE_SERVICE_KEY.startsWith('sb_')?{}:{Authorization:'Bearer '+E.SUPABASE_SERVICE_KEY}),'Content-Type':'application/json',...o.headers}}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch(e){return null}});
 const send=(chat_id,text)=>fetch(`https://api.telegram.org/bot${E.TELEGRAM_BOT_TOKEN}/sendMessage`,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({chat_id,text})});
 const fmt=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
 const today=()=>new Date(Date.now()+7*36e5).toISOString().slice(0,10);
@@ -12,8 +12,8 @@ const words=t=>t.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
 const fw=(t,ws)=>{t=t.toLowerCase();const W=words(t);return ws.filter(w=>t.includes(w.n.toLowerCase())).sort((a,b)=>b.n.length-a.n.length)[0]||ws.find(w=>words(w.n).some(p=>p.length>2&&W.includes(p)))};
 const bal=(S,id)=>{let b=S.w.find(x=>x.id===id).b||0;S.t.forEach(t=>{if(t.w===id)b+=t.ty==='in'?t.a:-(t.a+(t.f||0));if(t.ty==='tf'&&t.to===id)b+=t.a});return b};
 const HELP=`Contoh pesan:\n• 30k beli cilok pakai gopay\n• 25rb bensin (dompet pertama dipakai bila tidak disebut)\n• gaji 8jt ke bca\n• transfer 500rb dari bca ke gopay admin 2500\n\nPerintah: saldo, laporan, undo (batalkan catatan terakhir dari bot), /link KODE`;
-async function handle(chat,text){const say=t=>send(chat,t);let m=text.match(/^\/link\s+(\w+)/i);
- if(m){const code=m[1].toUpperCase(),r=await db(`tg_codes?code=eq.${code}&select=user_id,created_at`),c=r&&r[0];
+async function handle(chat,text){const say=t=>send(chat,t);const miss=['SUPABASE_URL','SUPABASE_SERVICE_KEY'].filter(k=>!E[k]);if(miss.length)return say('Variabel belum diisi di hosting: '+miss.join(', ')+'. Isi lalu Redeploy.');let m=text.match(/^\/link\s+(\w+)/i);
+ if(m){const code=m[1].toUpperCase(),r=await db(`tg_codes?code=eq.${code}&select=user_id,created_at`),c=Array.isArray(r)&&r[0];if(!Array.isArray(r))return say('Gagal membaca database: '+((r&&(r.message||r.hint||r.code))||'tidak ada respons')+'\nPeriksa SUPABASE_URL dan SUPABASE_SERVICE_KEY di pengaturan hosting.');
   if(!c||Date.now()-new Date(c.created_at)>6e5)return say('Kode salah atau kedaluwarsa. Buat kode baru di website (tab Akun → Hubungkan Telegram).');
   await db('tg_links?on_conflict=chat_id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates'},body:JSON.stringify({chat_id:chat,user_id:c.user_id})});
   await db(`tg_codes?code=eq.${code}`,{method:'DELETE'});return say('✅ Terhubung! Coba kirim: 30k beli cilok pakai gopay\n\n'+HELP)}
