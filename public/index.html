@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dompetku – Pencatat Keuangan Pribadi</title>
+<meta name="description" content="Catat pemasukan, pengeluaran, multi dompet, transfer antar dompet, anggaran, dan insight keuangan. Data tersimpan di browser Anda.">
+<style>
+:root{--bg:#f4f6fa;--c:#fff;--t:#1a2030;--m:#6b7385;--b:#e3e7ef;--p:#4f46e5;--g:#16a34a;--r:#dc2626;--y:#d97706}
+@media(prefers-color-scheme:dark){:root{--bg:#0e1118;--c:#171b26;--t:#e8ebf3;--m:#8b93a7;--b:#283042;--p:#818cf8;--g:#4ade80;--r:#f87171;--y:#fbbf24}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:var(--c);border-bottom:1px solid var(--b);position:sticky;top:0;z-index:5}
+.w{max-width:960px;margin:auto;padding:0 14px}
+.top{display:flex;align-items:center;justify-content:space-between;padding:12px 0 6px}
+.top h1{font-size:19px;margin:0}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:8px}
+nav button{border:0;background:none;color:var(--m);padding:7px 12px;border-radius:99px;font:inherit;cursor:pointer;white-space:nowrap}
+nav button.on{background:var(--p);color:#fff}
+main{padding:16px 0 90px}
+.card{background:var(--c);border:1px solid var(--b);border-radius:14px;padding:14px;margin-bottom:14px}
+.card h3{margin:0 0 10px;font-size:15px}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+.grid .card{margin:0}
+.big{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.m{color:var(--m)}.s{font-size:13px}.g{color:var(--g)}.r{color:var(--r)}.y{color:var(--y)}
+.kpi{display:flex;gap:10px;margin-top:10px}.kpi>div{flex:1;background:var(--bg);border-radius:10px;padding:8px 10px}
+.kpi b{display:block;font-size:15px}
+.mon{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:14px;font-weight:600}
+button,.btn{font:inherit}
+.ic{border:1px solid var(--b);background:var(--c);color:var(--t);border-radius:8px;padding:4px 10px;cursor:pointer}
+.pr{background:var(--p);color:#fff;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;font-weight:600}
+.gh{background:var(--bg);color:var(--t);border:1px solid var(--b);border-radius:10px;padding:10px 16px;cursor:pointer}
+.dl{background:none;color:var(--r);border:1px solid var(--r);border-radius:10px;padding:10px 14px;cursor:pointer}
+.fab{position:fixed;right:18px;bottom:18px;width:56px;height:56px;border-radius:50%;font-size:28px;box-shadow:0 6px 18px #0004;border:0;background:var(--p);color:#fff;cursor:pointer;z-index:6}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 4px;border-bottom:1px solid var(--b);cursor:pointer}
+.tx:last-child{border:0}.tx .i{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--bg);flex:none}
+.tx .d{flex:1;min-width:0}.tx .d div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wc{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--b)}
+.wc:last-child{border:0}.wc .i{font-size:24px}.wc .d{flex:1}
+.bar{height:8px;background:var(--bg);border-radius:9px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--g)}
+.leg{display:flex;align-items:center;gap:6px;font-size:13px;margin:3px 0}.leg i{width:10px;height:10px;border-radius:3px;flex:none}.leg span{flex:1}
+.ins{padding:8px 10px;border-radius:10px;background:var(--bg);margin-bottom:8px;font-size:14px}
+input,select{font:inherit;color:var(--t);background:var(--bg);border:1px solid var(--b);border-radius:8px;padding:8px 10px;width:100%}
+.fl{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap}.fl>*{flex:1;min-width:110px}
+dialog{border:0;border-radius:16px;padding:18px;width:min(420px,94vw);background:var(--c);color:var(--t)}
+dialog::backdrop{background:#0008}dialog h3{margin:0 0 12px}
+dialog label{display:block;font-size:13px;color:var(--m);margin-bottom:10px}dialog label input,dialog label select{margin-top:3px;color:var(--t)}
+.seg{display:flex;gap:6px;margin-bottom:12px}.seg label{flex:1;margin:0}.seg input{display:none}
+.seg span{display:block;text-align:center;padding:8px;border:1px solid var(--b);border-radius:10px;cursor:pointer;color:var(--t)}
+.seg input:checked+span{background:var(--p);color:#fff;border-color:var(--p)}
+.lb{display:block;font-size:13px;color:var(--m);margin:10px 0}.lb input{margin-top:3px}pre.sq{background:var(--bg);padding:10px;border-radius:10px;overflow:auto;font-size:12px;white-space:pre-wrap}
+.empty{text-align:center;color:var(--m);padding:22px 0}
+svg text{fill:var(--m);font-size:9px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+</head>
+<body>
+<header><div class="w"><div class="top"><h1>💰 Dompetku</h1><span class="m s" id="tot"></span></div><nav id="nav"></nav></div></header>
+<main class="w" id="app"></main>
+<button class="fab" data-a="addtx" title="Tambah transaksi">+</button>
+<dialog id="dlg"></dialog>
+<input type="file" id="imp" accept=".json" hidden>
+<script>
+const K='dompetku.v1',CO=['Makanan','Transportasi','Belanja','Tagihan','Hiburan','Kesehatan','Pendidikan','Lainnya'],CI=['Gaji','Bonus','Usaha','Hadiah','Lainnya'],
+ICO={Makanan:'🍜',Transportasi:'🚌',Belanja:'🛍️',Tagihan:'🧾',Hiburan:'🎬',Kesehatan:'💊',Pendidikan:'📚',Lainnya:'📦',Gaji:'💼',Bonus:'🎁',Usaha:'🏪',Hadiah:'🎀',Transfer:'🔁','Biaya Admin':'🏷️'},
+COL=['#6366f1','#f59e0b','#10b981','#ef4444','#06b6d4','#ec4899','#84cc16','#a78bfa','#64748b'];
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{w:[{id:'w1',n:'Tunai',i:'💵',b:0},{id:'w2',n:'Rekening Bank',i:'🏦',b:0}],t:[],bud:{}};
+const td=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let tab='home',M=td().slice(0,7),F={w:'',ty:'',q:''};
+const $=id=>document.getElementById(id),dlg=$('dlg');
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=n=>(n<0?'-':'')+'Rp'+Math.abs(Math.round(n)).toLocaleString('id-ID');
+const sh=(m,n)=>{const d=new Date(m+'-01T00:00:00');d.setMonth(d.getMonth()+n);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+const ml=(m,s)=>new Date(m+'-01T00:00:00').toLocaleDateString('id-ID',{month:s?'short':'long',year:s?undefined:'numeric'});
+const persist=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let qt;const save=()=>{const N=Date.now();[...S.w,...S.t].forEach(x=>{if(!x.u)x.u=N});S.ts=N;persist();render();if(user){clearTimeout(qt);qt=setTimeout(sync,1500)}};
+const tomb=ids=>{S.del=S.del||{};const N=Date.now();ids.forEach(i=>S.del[i]=N)};
+function replaceAll(n){tomb([...S.w,...S.t].map(x=>x.id));[...n.w,...n.t].forEach(x=>delete x.u);S={w:n.w,t:n.t,bud:n.bud||{},bu:Date.now(),del:S.del};save()}
+function merge(a,b){const d={};[a.del,b.del].forEach(o=>Object.entries(o||{}).forEach(([k,v])=>d[k]=Math.max(v,d[k]||0)));
+ const mg=(x,y)=>{const m={};[...x,...(y||[])].forEach(r=>{if(!m[r.id]||(r.u||0)>(m[r.id].u||0))m[r.id]=r});return Object.values(m).filter(r=>!d[r.id]||(r.u||0)>=d[r.id])};
+ const nb=(b.bu||0)>(a.bu||0)?b:a,w=mg(a.w,b.w);return{w,t:mg(a.t,b.t).filter(t=>w.some(x=>x.id===t.w)),bud:nb.bud||{},bu:nb.bu||0,del:d,ts:Date.now()}}
+const CK='dompetku.cfg',DEFAULT_CFG={url:'',key:''},SQL=`create table if not exists finance_data(
+ user_id uuid primary key references auth.users on delete cascade,
+ data jsonb not null,
+ updated_at timestamptz default now());
+alter table finance_data enable row level security;
+create policy "own data" on finance_data for all
+ using(auth.uid()=user_id) with check(auth.uid()=user_id);`;
+const cfg=()=>{try{return JSON.parse(localStorage.getItem(CK))||DEFAULT_CFG}catch(e){return DEFAULT_CFG}};
+let sb=null,user=null,msg='',busy=0;
+function initSB(){const c=cfg();if(!c.url||!c.key)return;if(!window.supabase){msg='Library Supabase gagal dimuat (cek koneksi).';return}
+ sb=supabase.createClient(c.url,c.key);sb.auth.onAuthStateChange((ev,se)=>{user=se?se.user:null;if(user&&(ev==='SIGNED_IN'||ev==='INITIAL_SESSION'))setTimeout(sync,0);render()})}
+async function sync(){if(!sb||!user||busy)return;busy=1;msg='Menyinkronkan…';render();
+ try{const g=await sb.from('finance_data').select('data').eq('user_id',user.id).maybeSingle();if(g.error)throw g.error;
+  if(g.data&&g.data.data)S=merge(S,g.data.data);persist();
+  const r=await sb.from('finance_data').upsert({user_id:user.id,data:S,updated_at:new Date().toISOString()});if(r.error)throw r.error;
+  msg='✓ Tersinkron '+new Date().toLocaleTimeString('id-ID')}catch(e){msg='Gagal sinkron: '+(e.message||'offline')}
+ busy=0;render()}
+async function auth(f){if(!sb)return;const r=await sb.auth[f]({email:$('ae').value.trim(),password:$('ap').value});
+ if(r.error)msg=r.error.message;else if(f==='signUp'&&!r.data.session)msg='Pendaftaran berhasil. Cek email untuk konfirmasi, lalu masuk.';render()}
+const bal=id=>{const w=S.w.find(x=>x.id===id);let b=w.b;S.t.forEach(t=>{if(t.w===id)b+=t.ty==='in'?t.a:-(t.a+(t.f||0));if(t.ty==='tf'&&t.to===id)b+=t.a});return b};
+const mt=m=>{let i=0,o=0,c={};S.t.forEach(t=>{if(!t.d.startsWith(m))return;if(t.ty==='in')i+=t.a;else{const x=t.ty==='out'?t.a:(t.f||0);if(x){o+=x;const k=t.ty==='out'?t.c:'Biaya Admin';c[k]=(c[k]||0)+x}}});return{i,o,c}};
+const wn=id=>{const w=S.w.find(x=>x.id===id);return w?w.i+' '+esc(w.n):'?'};
+
+function insights(){
+ const a=mt(M),p=mt(sh(M,-1)),L=[],cur=M===td().slice(0,7);
+ if(!S.t.some(t=>t.d.startsWith(M)))return['Belum ada transaksi bulan ini. Mulai catat dengan tombol + di kanan bawah.'];
+ if(a.i>0){const r=Math.round((a.i-a.o)/a.i*100);L.push(r>=20?`✅ Tingkat tabungan bulan ini <b>${r}%</b> dari pemasukan. Bagus, pertahankan.`:r>=0?`⚠️ Tingkat tabungan hanya <b>${r}%</b>. Idealnya minimal 20% dari pemasukan.`:`🚨 Pengeluaran melebihi pemasukan sebesar <b>${fmt(a.o-a.i)}</b>.`)}
+ if(p.o>0&&a.o>0){const d=Math.round((a.o-p.o)/p.o*100);L.push(d>10?`📈 Pengeluaran naik <b>${d}%</b> dibanding ${ml(sh(M,-1))}.`:d<-10?`📉 Pengeluaran turun <b>${-d}%</b> dibanding ${ml(sh(M,-1))}. Hebat!`:`➖ Pengeluaran stabil dibanding bulan lalu (${d>0?'+':''}${d}%).`)}
+ const top=Object.entries(a.c).sort((x,y)=>y[1]-x[1])[0];
+ if(top)L.push(`${ICO[top[0]]||'📦'} Kategori terbesar: <b>${esc(top[0])}</b> (${fmt(top[1])}, ${Math.round(top[1]/a.o*100)}% dari pengeluaran).`);
+ if(cur&&a.o>0){const d=new Date(),n=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();L.push(`🔮 Dengan laju sekarang, perkiraan total pengeluaran akhir bulan <b>${fmt(a.o/d.getDate()*n)}</b>.`)}
+ Object.entries(S.bud).forEach(([k,v])=>{if(!v)return;const u=(a.c[k]||0)/v;if(u>=1)L.push(`🚨 Anggaran <b>${esc(k)}</b> terlampaui (${Math.round(u*100)}%).`);else if(u>=.8)L.push(`⚠️ Anggaran <b>${esc(k)}</b> hampir habis (${Math.round(u*100)}%).`)});
+ S.w.forEach(w=>{if(bal(w.id)<0)L.push(`🚨 Saldo dompet <b>${esc(w.n)}</b> negatif. Cek kembali atau lakukan transfer.`)});
+ const big=S.t.filter(t=>t.d.startsWith(M)&&t.ty==='out').sort((x,y)=>y.a-x.a)[0];
+ if(big)L.push(`💸 Pengeluaran terbesar: <b>${fmt(big.a)}</b>${big.n?' ('+esc(big.n)+')':''} pada ${big.d}.`);
+ return L}
+
+function donut(c){const e=Object.entries(c).sort((x,y)=>y[1]-x[1]),T=e.reduce((s,x)=>s+x[1],0);if(!T)return'<div class=empty>Belum ada pengeluaran</div>';let acc=0;
+ const arcs=e.map(([k,v],i)=>{const p=v/T*100,s=`<circle r="15.9155" cx=21 cy=21 fill=none stroke="${COL[i%9]}" stroke-width=6 stroke-dasharray="${p} ${100-p}" stroke-dashoffset="${25-acc}"/>`;acc+=p;return s}).join('');
+ return`<div class=row style="flex-wrap:nowrap"><svg viewBox="0 0 42 42" width=130 height=130 style="flex:none">${arcs}</svg><div style="flex:1;min-width:0">${e.map(([k,v],i)=>`<div class=leg><i style="background:${COL[i%9]}"></i><span>${esc(k)}</span><b>${fmt(v)}</b></div>`).join('')}</div></div>`}
+
+function bars(){const ms=[5,4,3,2,1,0].map(n=>sh(M,-n)),d=ms.map(m=>mt(m)),mx=Math.max(1,...d.flatMap(x=>[x.i,x.o]));
+ return`<svg viewBox="0 0 300 130" width=100%>${d.map((x,i)=>{const h1=x.i/mx*90,h2=x.o/mx*90,X=i*50+8;return`<rect x=${X} y=${100-h1} width=16 height=${h1} rx=3 fill="var(--g)"/><rect x=${X+18} y=${100-h2} width=16 height=${h2} rx=3 fill="var(--r)"/><text x=${X+17} y=114 text-anchor=middle>${ml(ms[i],1)}</text>`}).join('')}</svg><div class="s m">🟩 Pemasukan &nbsp; 🟥 Pengeluaran</div>`}
+
+function row(t){const out=t.ty==='out',tf=t.ty==='tf';
+ const sub=tf?`${wn(t.w)} → ${wn(t.to)}`:wn(t.w);
+ return`<div class=tx data-a=edtx data-i="${t.id}"><div class=i>${ICO[t.c]||'📦'}</div><div class=d><div>${esc(t.n||t.c)}</div><div class="s m">${esc(t.c)} · ${sub} · ${t.d}</div></div><b class="${tf?'m':out?'r':'g'}">${tf?'':out?'-':'+'}${fmt(t.a)}</b></div>`}
+
+const mnav=()=>`<div class=mon><button class=ic data-a=mon data-i=-1>‹</button>${ml(M)}<button class=ic data-a=mon data-i=1>›</button></div>`;
+
+function txList(){const q=F.q.toLowerCase(),l=S.t.filter(t=>t.d.startsWith(M)&&(!F.w||t.w===F.w||t.to===F.w)&&(!F.ty||t.ty===F.ty)&&(!q||(t.n+' '+t.c).toLowerCase().includes(q))).sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id));
+ return l.length?l.map(row).join(''):'<div class=empty>Tidak ada transaksi</div>'}
+
+const V={
+home(){const a=mt(M);return mnav()+`<div class=card><div class=m>Total saldo semua dompet</div><div class=big>${fmt(S.w.reduce((s,w)=>s+bal(w.id),0))}</div><div class=kpi><div><span class="s m">Pemasukan</span><b class=g>${fmt(a.i)}</b></div><div><span class="s m">Pengeluaran</span><b class=r>${fmt(a.o)}</b></div><div><span class="s m">Selisih</span><b>${fmt(a.i-a.o)}</b></div></div></div>
+ <div class=card><h3>🤖 Insight otomatis</h3>${insights().map(x=>`<div class=ins>${x}</div>`).join('')}</div>
+ <div class=grid><div class=card><h3>Pengeluaran per kategori</h3>${donut(a.c)}</div><div class=card><h3>Tren 6 bulan</h3>${bars()}</div></div>
+ <div class=card style="margin-top:14px"><h3>Dompet</h3>${S.w.map(w=>`<div class=wc><span class=i>${w.i}</span><div class=d>${esc(w.n)}</div><b>${fmt(bal(w.id))}</b></div>`).join('')}</div>
+ <div class=card><h3>Transaksi terbaru</h3>${S.t.length?[...S.t].sort((a,b)=>b.d.localeCompare(a.d)||b.id.localeCompare(a.id)).slice(0,6).map(row).join(''):'<div class=empty>Belum ada transaksi</div>'}</div>`},
+txs(){return mnav()+`<div class=fl><input data-f=q placeholder="🔍 Cari catatan / kategori" value="${esc(F.q)}"><select data-f=w><option value="">Semua dompet</option>${S.w.map(w=>`<option value=${w.id} ${F.w===w.id?'selected':''}>${w.i} ${esc(w.n)}</option>`).join('')}</select><select data-f=ty>${[['','Semua jenis'],['in','Masuk'],['out','Keluar'],['tf','Transfer']].map(([v,l])=>`<option value="${v}" ${F.ty===v?'selected':''}>${l}</option>`).join('')}</select></div><div class=card id=txl>${txList()}</div>`},
+wal(){return`<div class=row style="margin-bottom:14px"><button class=pr data-a=addw>+ Dompet baru</button><button class=gh data-a=tf>🔁 Transfer antar dompet</button></div><div class=card>${S.w.map(w=>`<div class=wc><span class=i>${w.i}</span><div class=d><b>${esc(w.n)}</b><div class="s m">Saldo awal ${fmt(w.b)}</div></div><div style="text-align:right"><b>${fmt(bal(w.id))}</b><br><button class=ic data-a=edw data-i=${w.id}>Ubah</button></div></div>`).join('')}</div>`},
+bud(){const a=mt(M);return mnav()+`<div class=card><h3>Anggaran bulanan per kategori</h3><p class="s m">Isi batas pengeluaran. Kosongkan/0 untuk tanpa batas.</p>${CO.map(k=>{const v=S.bud[k]||0,u=a.c[k]||0,p=v?Math.min(100,u/v*100):0;return`<div style="margin-bottom:14px"><div class=row style="justify-content:space-between"><span>${ICO[k]} ${k}</span><span class=s>${fmt(u)}${v?' / ':''}</span></div><input type=number min=0 placeholder="Batas (Rp)" data-bud="${k}" value="${v||''}"><div class=bar><i style="width:${p}%;background:${p>=100?'var(--r)':p>=80?'var(--y)':'var(--g)'}"></i></div></div>`}).join('')}</div>`},
+set(){return`<div class=card><h3>Data & cadangan</h3><p class="s m">Data tersimpan di browser perangkat ini (localStorage). Unduh cadangan secara berkala, terutama sebelum ganti perangkat atau menghapus data browser.</p><div class=row><button class=pr data-a=exj>⬇ Cadangan JSON</button><button class=gh data-a=exc>⬇ Ekspor CSV</button><button class=gh data-a=imj>⬆ Impor JSON</button><button class=gh data-a=demo>Isi data contoh</button><button class=dl data-a=reset>Hapus semua data</button></div></div>`}};
+
+V.acc=()=>{const c=cfg(),h=`<div class=card><h3>☁️ Akun & sinkronisasi</h3>`;
+ if(!c.url||!c.key)return h+`<p class="s m">Sinkronisasi memakai Supabase (gratis). Langkah satu kali:</p><ol class=s><li>Buat project di supabase.com.</li><li>Buka <b>SQL Editor</b>, jalankan SQL di bawah.</li><li>Buka <b>Project Settings → API</b>, salin <b>Project URL</b> dan <b>anon public key</b>, tempel di bawah.</li><li>Opsional: matikan <b>Confirm email</b> di Authentication → Providers → Email agar daftar langsung bisa masuk.</li></ol><pre class=sq>${SQL}</pre><button class=gh data-a=cpsql>Salin SQL</button><label class=lb>Project URL<input id=cu placeholder="https://xxxx.supabase.co"></label><label class=lb>Anon public key<input id=ck></label><button class=pr data-a=cfg>Simpan & lanjut</button><p class="s y">${esc(msg)}</p></div>`;
+ if(!user)return h+`<p class="s m">Masuk untuk menyinkronkan data antar perangkat. Data di perangkat ini akan digabung dengan data akun.</p><label class=lb>Email<input id=ae type=email autocomplete=email></label><label class=lb>Kata sandi (min. 6 karakter)<input id=ap type=password autocomplete=current-password></label><div class=row><button class=pr data-a=login>Masuk</button><button class=gh data-a=signup>Daftar</button><button class=gh data-a=chcfg>Ubah koneksi</button></div><p class="s y">${esc(msg)}</p></div>`;
+ return h+`<p>Masuk sebagai <b>${esc(user.email)}</b></p><p class="s m">${esc(msg)||'Terhubung'}</p><div class=row><button class=pr data-a=sync>Sinkron sekarang</button><button class=gh data-a=tg>🤖 Hubungkan Telegram</button><button class=gh data-a=logout>Keluar</button></div><p class="s m">Hubungkan bot Telegram agar bisa mencatat lewat chat, mis. “30k beli cilok pakai gopay”.</p></div>`};
+const TABS=[['home','🏠 Ringkasan'],['txs','🧾 Transaksi'],['wal','👛 Dompet'],['bud','🎯 Anggaran'],['acc','☁️ Akun'],['set','⚙️ Data']];
+function render(){$('nav').innerHTML=TABS.map(([k,l])=>`<button data-a=tab data-i=${k} class="${tab===k?'on':''}">${l}</button>`).join('');
+ $('tot').textContent='Saldo: '+fmt(S.w.reduce((s,w)=>s+bal(w.id),0));$('app').innerHTML=V[tab]()}
+
+function txForm(id,ty0){const t=id?{...S.t.find(x=>x.id===id)}:{ty:ty0||'out',d:td(),w:S.w[0].id,to:(S.w[1]||S.w[0]).id,a:'',c:'Makanan',n:'',f:0};
+ const wo=s=>S.w.map(w=>`<option value=${w.id} ${w.id===s?'selected':''}>${w.i} ${esc(w.n)}</option>`).join('');
+ dlg.innerHTML=`<form id=f><h3>${id?'Ubah':'Tambah'} transaksi</h3><div class=seg>${[['out','Keluar'],['in','Masuk'],['tf','Transfer']].map(([v,l])=>`<label><input type=radio name=ty value=${v} ${t.ty===v?'checked':''}><span>${l}</span></label>`).join('')}</div>
+ <label>Jumlah (Rp)<input name=a type=number min=1 step=any required value="${t.a}"></label>
+ <label><span id=lw>Dompet</span><select name=w>${wo(t.w)}</select></label>
+ <label class=tfo>Ke dompet<select name=to>${wo(t.to)}</select></label>
+ <label class=tfo>Biaya admin (opsional)<input name=f type=number min=0 value="${t.f||0}"></label>
+ <label class=nt>Kategori<select name=c></select></label>
+ <label>Tanggal<input name=d type=date required value="${t.d}"></label>
+ <label>Catatan<input name=n maxlength=80 value="${esc(t.n)}" placeholder="mis. makan siang"></label>
+ <div class=row><button type=button class=gh onclick="dlg.close()">Batal</button>${id?`<button type=button class=dl data-a=deltx data-i=${id}>Hapus</button>`:''}<button class=pr style="margin-left:auto">Simpan</button></div></form>`;
+ const f=$('f'),sync=()=>{const ty=f.ty.value,tf=ty==='tf';f.querySelectorAll('.tfo').forEach(e=>e.style.display=tf?'':'none');f.querySelector('.nt').style.display=tf?'none':'';$('lw').textContent=tf?'Dari dompet':'Dompet';
+  const cs=ty==='in'?CI:CO,cur=f.c.value||t.c;f.c.innerHTML=cs.map(c=>`<option ${c===cur?'selected':''}>${c}</option>`).join('')};
+ f.querySelectorAll('[name=ty]').forEach(r=>r.onchange=()=>{f.c.value='';sync()});sync();
+ f.onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData(f)),ty=v.ty,a=+v.a;if(!(a>0))return;
+  if(ty==='tf'&&v.w===v.to)return alert('Dompet asal dan tujuan harus berbeda.');
+  const r={id:id||'t'+Date.now(),ty,a,w:v.w,d:v.d,n:v.n.trim(),c:ty==='tf'?'Transfer':v.c};if(ty==='tf'){r.to=v.to;r.f=+v.f||0}
+  if(id)S.t[S.t.findIndex(x=>x.id===id)]=r;else S.t.push(r);dlg.close();save()};dlg.showModal()}
+
+function wForm(id){const w=id?S.w.find(x=>x.id===id):{n:'',i:'👛',b:0};
+ dlg.innerHTML=`<form id=f><h3>${id?'Ubah':'Tambah'} dompet</h3><label>Nama<input name=n required maxlength=30 value="${esc(w.n)}" placeholder="mis. GoPay, BCA, Tabungan"></label><label>Ikon (emoji)<input name=i maxlength=4 value="${esc(w.i)}"></label><label>Saldo awal (Rp)<input name=b type=number step=any value="${w.b}"></label>
+ <div class=row><button type=button class=gh onclick="dlg.close()">Batal</button>${id&&S.w.length>1?`<button type=button class=dl data-a=delw data-i=${id}>Hapus</button>`:''}<button class=pr style="margin-left:auto">Simpan</button></div></form>`;
+ $('f').onsubmit=e=>{e.preventDefault();const v=Object.fromEntries(new FormData($('f'))),r={id:id||'w'+Date.now(),n:v.n.trim(),i:v.i||'👛',b:+v.b||0};
+  if(id)S.w[S.w.findIndex(x=>x.id===id)]=r;else S.w.push(r);dlg.close();save()};dlg.showModal()}
+
+const dl=(name,txt,type)=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type}));a.download=name;a.click()};
+const A={tab:i=>{tab=i;render()},mon:i=>{M=sh(M,+i);render()},addtx:()=>txForm(),edtx:i=>txForm(i),tf:()=>S.w.length<2?alert('Buat minimal 2 dompet untuk transfer.'):txForm(null,'tf'),
+ addw:()=>wForm(),edw:i=>wForm(i),
+ deltx:i=>{if(confirm('Hapus transaksi ini?')){tomb([i]);S.t=S.t.filter(t=>t.id!==i);dlg.close();save()}},
+ delw:i=>{if(confirm('Hapus dompet beserta semua transaksinya?')){tomb([i,...S.t.filter(t=>t.w===i||t.to===i).map(t=>t.id)]);S.w=S.w.filter(w=>w.id!==i);S.t=S.t.filter(t=>t.w!==i&&t.to!==i);dlg.close();save()}},
+ exj:()=>dl('dompetku-cadangan-'+td()+'.json',JSON.stringify(S,null,1),'application/json'),
+ exc:()=>dl('dompetku-'+td()+'.csv','Tanggal,Jenis,Kategori,Dompet,Ke Dompet,Jumlah,Biaya Admin,Catatan\n'+[...S.t].sort((a,b)=>a.d.localeCompare(b.d)).map(t=>[t.d,{in:'Masuk',out:'Keluar',tf:'Transfer'}[t.ty],t.c,(S.w.find(w=>w.id===t.w)||{}).n,t.to?(S.w.find(w=>w.id===t.to)||{}).n:'',t.a,t.f||0,'"'+(t.n||'').replace(/"/g,'""')+'"'].join(',')).join('\n'),'text/csv'),
+ imj:()=>$('imp').click(),
+ reset:()=>{if(confirm('Semua data akan dihapus permanen. Lanjutkan?')){replaceAll({w:[{id:'w1',n:'Tunai',i:'💵',b:0},{id:'w2',n:'Rekening Bank',i:'🏦',b:0}],t:[],bud:{}})}},
+ demo:()=>{if(S.t.length&&!confirm('Data contoh akan ditambahkan ke data Anda. Lanjutkan?'))return;
+  S.w=[{id:'w1',n:'Tunai',i:'💵',b:500000},{id:'w2',n:'Bank BCA',i:'🏦',b:3000000},{id:'w3',n:'GoPay',i:'📱',b:200000}];S.bud={Makanan:1500000,Hiburan:400000,Transportasi:500000};
+  const items=[['out','Makanan','Makan siang',35000,'w1'],['out','Transportasi','Ojek online',22000,'w3'],['out','Belanja','Belanja bulanan',380000,'w2'],['out','Tagihan','Listrik & internet',450000,'w2'],['out','Hiburan','Nonton bioskop',120000,'w3'],['out','Makanan','Kopi',28000,'w3']];let n=0;
+  for(let m=2;m>=0;m--){const mm=sh(M,-m);S.t.push({id:'d'+(n++),ty:'in',a:8000000,w:'w2',d:mm+'-01',n:'Gaji',c:'Gaji'});S.t.push({id:'d'+(n++),ty:'tf',a:1000000,f:6500,w:'w2',to:'w3',d:mm+'-03',n:'Isi GoPay',c:'Transfer'});
+   for(let k=0;k<12;k++){const it=items[(k+m)%6];S.t.push({id:'d'+(n++),ty:'out',c:it[1],n:it[2],a:it[3]+((k*7919)%5)*5000,w:it[4],d:mm+'-'+String(2+k*2).padStart(2,'0')})}}S.bu=Date.now();save()}};
+Object.assign(A,{cfg:()=>{const u=$('cu').value.trim().replace(/\/$/,''),k=$('ck').value.trim();if(!/^https:\/\/.+/.test(u)||k.length<20)return alert('URL atau key tidak valid.');localStorage.setItem(CK,JSON.stringify({url:u,key:k}));msg='';initSB();render()},
+ chcfg:()=>{localStorage.removeItem(CK);sb=null;user=null;msg='';render()},cpsql:()=>navigator.clipboard.writeText(SQL).then(()=>alert('SQL disalin.')),
+ login:()=>auth('signInWithPassword'),signup:()=>auth('signUp'),logout:async()=>{await sb.auth.signOut();msg='';render()},sync:()=>sync(),tg:async()=>{const c=Array.from(crypto.getRandomValues(new Uint8Array(6)),b=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[b%32]).join(''),r=await sb.from('tg_codes').insert({code:c,user_id:user.id});msg=r.error?'Gagal: '+r.error.message+' (sudah menjalankan SQL Telegram?)':'Kirim pesan ini ke bot Telegram Anda dalam 10 menit: /link '+c;render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});
+document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(el&&A[el.dataset.a])A[el.dataset.a](el.dataset.i)});
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.f){F[t.dataset.f]=t.value;$('txl').innerHTML=txList()}});
+document.addEventListener('change',e=>{const t=e.target;if(t.dataset.bud){S.bud[t.dataset.bud]=+t.value||0;S.bu=Date.now();save()}});
+$('imp').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.w)||!Array.isArray(d.t))throw 0;if(confirm('Data saat ini akan diganti dengan cadangan. Lanjutkan?'))replaceAll(d)}catch(x){alert('File cadangan tidak valid.')}};r.readAsText(f);e.target.value=''};
+render();initSB();
+</script>
+</body>
+</html>
